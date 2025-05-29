@@ -30,9 +30,9 @@ void playTone(float frequency, uint32_t duration);
 void playMusic(const float *notes, const uint32_t *durations, uint16_t count);
 
 // Game sound effects
-void playStartSound();    // Simple rising tone
-void playWinSound();      // Happy 3-note tune
-void playLossSound();     // Sad 3-note tune
+void playStartSound();    
+void playWinSound();     
+void playLossSound();     
 void testScale();         // Testing the notes 
 
 #endif

@@ -4,8 +4,21 @@
 #include <util/delay.h>
 
 /* Segment byte maps for numbers 0 to 9 */
-const uint8_t SEGMENT_MAP[] = {0xC0, 0xF9, 0xA4, 0xB0, 0x99,
-                               0x92, 0x82, 0xF8, 0X80, 0X90};
+const uint8_t SEGMENT_MAP[] = {
+    0xC0, // 0
+    0xF9, // 1
+    0xA4, // 2
+    0xB0, // 3
+    0x99, // 4
+    0x92, // 5
+    0x82, // 6
+    0xF8, // 7
+    0X80, // 8
+    0X90, // 9
+    0x8C, // P (added at index 10)
+     0xBF, // - (added hyphen/dash)
+
+};
 
 /* Byte maps to select digit 1 to 4 */
 const uint8_t SEGMENT_SELECT[] = {0xF1, 0xF2, 0xF4, 0xF8};
@@ -14,6 +27,7 @@ void initDisplay() {
   sbi(DDRD, LATCH_DIO);
   sbi(DDRD, CLK_DIO);
   sbi(DDRB, DATA_DIO);
+  clearDisplay();
 }
 
 // loop through seven segments of LED display and shift the correct bits in the
@@ -41,6 +55,8 @@ void shift(uint8_t val, uint8_t bitorder) {
 
 //Writes a digit to a certain segment. Segment 0 is the leftmost.
 void writeNumberToSegment(uint8_t segment, uint8_t value) {
+  if (segment > 3) return; // Only 4 segments available
+  
   cbi(PORTD, LATCH_DIO);
   shift(SEGMENT_MAP[value], MSBFIRST);
   shift(SEGMENT_SELECT[segment], MSBFIRST);
@@ -49,25 +65,60 @@ void writeNumberToSegment(uint8_t segment, uint8_t value) {
 
 //Writes a nuber between 0 and 9999 to the display. To be used in a loop...
 void writeNumber(int number) {
-  if (number < 0 || number > 9999) return;
+  
+  if (number < 0 || number > 9999) {
+    clearDisplay();
+    return;
+  }
+    // Display each digit with proper multiplexing
   writeNumberToSegment(0, number / 1000);
+  _delay_ms(2);
   writeNumberToSegment(1, (number / 100) % 10);
+  _delay_ms(2);
   writeNumberToSegment(2, (number / 10) % 10);
+  _delay_ms(2);
   writeNumberToSegment(3, number % 10);
+  _delay_ms(2);
+  clearDisplay();
 }
+
 
 //Writes a number between 0 and 9999 to the display and makes sure that it stays there a certain number of millisecs.
 //Note: the timing is approximate; the amount of time writeNumberToSegment takes is not accounted for...
-void writeNumberAndWait(int number, int delay) {
-  if (number < 0 || number > 9999) return;
-  for (int i = 0; i < delay / 20; i++) {
-    writeNumberToSegment(0, number / 1000);
-    _delay_ms(5);
-    writeNumberToSegment(1, (number / 100) % 10);
-    _delay_ms(5);
-    writeNumberToSegment(2, (number / 10) % 10);
-    _delay_ms(5);
-    writeNumberToSegment(3, number % 10);
-    _delay_ms(5);
+void writeNumberAndWait(int number, int delay_ms) {
+  if (number < 0 || number > 9999) {
+    clearDisplay();
+    return;
+  }
+
+  uint32_t iterations = delay_ms / 10;
+  for (uint32_t i = 0; i < iterations; i++) {
+    writeNumber(number);
   }
 }
+
+
+
+void clearDisplay() {
+  cbi(PORTD, LATCH_DIO);
+  shift(0xFF, MSBFIRST); // Turn off all segments
+  shift(0x00, MSBFIRST); // Deselect all digits
+  sbi(PORTD, LATCH_DIO);
+}
+
+
+void showPlayerAndScore(uint8_t player, uint8_t score) {
+    // Show for approximately 2 seconds (100 iterations × 20ms)
+    for (int i = 0; i < 200; i++) {
+        // Display pattern: P 1 - score
+        writeNumberToSegment(0, 10);      // 'P'
+        _delay_ms(2);
+        writeNumberToSegment(1, player);  // '1' or '2'
+        _delay_ms(2);
+        writeNumberToSegment(2, 11);      // '-' 
+        _delay_ms(2);
+        writeNumberToSegment(3, score);   // score (0-9)
+        _delay_ms(2);
+        clearDisplay();
+    }
+} 

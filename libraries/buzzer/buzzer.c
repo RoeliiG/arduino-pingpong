@@ -5,6 +5,7 @@
         DDRD |= (1 << BUZZER_PIN);  
     }
 
+
     void disableBuzzer() {
         DDRD &= ~(1 << BUZZER_PIN);  
         PORTD &= ~(1 << BUZZER_PIN); 
@@ -38,12 +39,11 @@
         PORTD &= ~(1 << BUZZER_PIN); 
         _delay_us(period_us);
     }
+    disableBuzzer();
 }
 
 
-void playMusic(const float *notes, const uint32_t *durations, uint16_t count) {
-    enableBuzzer();
-    
+void playMusic(const float *notes, const uint32_t *durations, uint16_t count) {    
     for (uint16_t i = 0; i < count; i++) {
         playTone(notes[i], durations[i]);
         
@@ -56,7 +56,6 @@ void playMusic(const float *notes, const uint32_t *durations, uint16_t count) {
         }
     }
     
-    disableBuzzer();
 }
 
 
