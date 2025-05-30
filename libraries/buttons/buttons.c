@@ -40,7 +40,7 @@ void enableButtonInterrupt(int button) {
 }
 
 void enableAllButtonInterrupts() {
-    BUTTON_PCMSK |= (1 << PCINT9) | (1 << PCINT10) | (1 << PCINT11);  // Updated
+    BUTTON_PCMSK |= (1 << PCINT9) | (1 << PCINT10) | (1 << PCINT11);  
     PCICR |= (1 << BUTTON_PCICR);
 }
 

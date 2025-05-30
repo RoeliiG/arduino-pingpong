@@ -20,3 +20,6 @@ void writeNumber(int number);
 void writeNumberAndWait(int number, int delay);
 void clearDisplay();
 void showPlayerAndScore(uint8_t player, uint8_t score);
+void writeCharToSegment(uint8_t segment, char character);
+void writeString(char* str);
+void writeStringAndWait(char* str, int delay);
