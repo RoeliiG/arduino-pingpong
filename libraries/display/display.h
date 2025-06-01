@@ -23,3 +23,4 @@ void showPlayerAndScore(uint8_t player, uint8_t score);
 void writeCharToSegment(uint8_t segment, char character);
 void writeString(char* str);
 void writeStringAndWait(char* str, int delay);
+void displaySweepText(const char* text, uint8_t repeats, uint16_t speed_ms);

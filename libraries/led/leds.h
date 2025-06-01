@@ -21,3 +21,5 @@ void lightDownMultipleLeds (uint8_t);
 void lightDownAllLeds (); 
 
 void lightToggleOneLed(int);
+
+void ledAnimation();

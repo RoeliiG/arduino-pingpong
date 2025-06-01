@@ -185,3 +185,30 @@ void clearCharDisplay(){
     writeCharToSegment(i,' ');
   }
 }
+
+
+void displaySweepText(const char* text, uint8_t repeats, uint16_t speed_ms) {
+ uint8_t text_len = 0;
+    while (text[text_len] != '\0') text_len++;
+  
+    // Add 4 spaces at the beginning and end for smoother entry/exit
+    char padded_text[text_len + 8];
+    memset(padded_text, ' ', 4);
+    strcpy(padded_text + 4, text);
+    memset(padded_text + 4 + text_len, ' ', 4);
+    text_len += 8; 
+    
+    uint16_t frames_per_position = speed_ms / 20; // 20ms per frame
+    
+    for (uint8_t r = 0; r < repeats; r++) {
+        for (int offset = 0; offset <= text_len - 4; offset++) {
+            for (uint16_t frame = 0; frame < frames_per_position; frame++) {
+                for (uint8_t seg = 0; seg < 4; seg++) {
+                    writeCharToSegment(seg, padded_text[offset + seg]);
+                    _delay_ms(4); 
+                }
+            }
+        }
+    }
+    clearDisplay();
+}

@@ -88,3 +88,32 @@ void fadeOutLed(int lednumber, int duration){
     }
 
 }
+
+void ledAnimation() {
+    // LED scanning pattern
+    for (uint8_t cycles = 0; cycles < 10; cycles++) {
+        // Left to right sweep
+        for (uint8_t led = 0; led < 4; led++) {
+            lightUpOneLed(led);
+            _delay_ms(50);
+            lightDownOneLed(led);
+        }
+        
+        // Right to left sweep
+        for (int8_t led = 3; led >= 0; led--) {
+            lightUpOneLed(led);
+            _delay_ms(50);
+            lightDownOneLed(led);
+        }
+    }
+    
+    // Celebration blinking
+    for (uint8_t flashes = 0; flashes < 20; flashes++) {
+        lightUpMultipleLeds(0b0001 << (flashes % 4));
+        _delay_ms(50);
+        lightDownAllLeds();
+        _delay_ms(50);
+    }
+    
+    lightDownAllLeds();
+}

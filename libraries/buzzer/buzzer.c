@@ -23,6 +23,7 @@
 
 
   void playTone(float frequency, uint32_t duration_ms) {
+    enableBuzzer();
     if (frequency <= 0 || duration_ms <= 0) {
         _delay_ms(duration_ms); // Handle rests or invalid inputs
         return;
